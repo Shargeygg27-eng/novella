@@ -1,0 +1,34 @@
+name: Build JeanneCharley iOS (unsigned)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ios/**'
+      - main
+    paths:
+      - 'ios/JeanneCharley/**'
+      - '.github/workflows/jeanne-charley-ios.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios/JeanneCharley
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate story and assets
+        run: python3 validate_story.py
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project JeanneCharley.xcodeproj -scheme JeanneCharley -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/JeanneCharley.app Payload/
+          zip -qr JeanneCharley-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JeanneCharley-unsigned
+          path: ios/JeanneCharley/JeanneCharley-unsigned.ipa
+          if-no-files-found: error
