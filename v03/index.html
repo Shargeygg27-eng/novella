@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10090d"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Жанна и Шарлей">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../ios/JeanneCharley/Game/Assets.xcassets/AppIcon.appiconset/AppIcon.png">
+<title>Жанна и Шарлей · 0.3</title>
+<style>
+:root{color-scheme:dark;--gold:#edc8a4;--red:#a83d4b;--opacity:.56;--font:17px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#10090d;color:#fff4e6;font-family:Georgia,'Times New Roman',serif}
+body{overflow:hidden}button,input{font:inherit}button{color:inherit;touch-action:manipulation;cursor:pointer;background:linear-gradient(110deg,#3e1722,#191018);border:1px solid #82505a;border-radius:9px;padding:9px 14px}button:hover,button:focus-visible{border-color:var(--gold)}button:active{background:#71303d}button:disabled{opacity:.36;cursor:default}button:focus-visible{outline:2px solid #ebc49d;outline-offset:2px}[hidden]{display:none!important}
+#app{position:relative;isolation:isolate;width:100%;height:100%;height:100dvh;overflow:hidden;background:#10090d}
+#blur,#art,#shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#blur{object-fit:cover;filter:blur(22px);transform:scale(1.09);opacity:.45}
+#art{object-fit:contain;object-position:center center}
+#shade{background:linear-gradient(180deg,#10090d55,transparent 23%,transparent 55%,#10090d88)}
+#menu,#play{position:absolute;inset:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#menu{background:linear-gradient(90deg,#090509f5 0%,#10090dcd 28%,#34101e79 46%,transparent 72%);display:flex;align-items:center}
+.menu-inner{width:min(43%,340px);min-width:195px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px 8px}
+.eyebrow{font:600 10px/1.5 system-ui,sans-serif;letter-spacing:1.6px;color:var(--gold);opacity:.78}
+h1{font-size:clamp(28px,6.8vh,64px);line-height:.98;font-style:italic;letter-spacing:-.04em;margin:4px 0;color:var(--gold);text-shadow:0 3px 14px #000}h1 em{display:block;color:#db6676;font-size:1.17em}
+.ornament{color:#c15d69;letter-spacing:3px;margin:2px 0}
+.menu-inner button{text-align:left;min-height:38px;display:flex;align-items:center;gap:10px;font-weight:600;background:linear-gradient(90deg,#441928e8,#160e18de)}
+.menu-inner small{font-size:11px;color:var(--gold);line-height:1.35}
+#play{display:flex;flex-direction:column;gap:6px;justify-content:space-between}
+header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:space-between;font:12px system-ui,sans-serif}
+#location{border:1px solid #995361;background:#10090dc9;border-radius:18px;padding:6px 11px;color:var(--gold);min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}.tools button{padding:5px 9px;min-height:34px;background:#110d13bd;color:var(--gold);font:13px system-ui,sans-serif}
+#bottom{display:grid;gap:6px;width:100%;max-width:1100px;margin:0 auto}
+#choices{display:grid;gap:5px;justify-self:center;width:min(100%,580px)}
+#choices button{text-align:left;border-color:#a76269;background:linear-gradient(90deg,#481d2ae8,#1b1019d9);font-size:clamp(13px,3.8vw,16px);min-height:34px;padding:6px 13px}
+#speaker{display:inline-block;position:relative;z-index:1;margin:0 16px -1px;background:linear-gradient(100deg,#702539,#24111b);border:1px solid #b9686c;border-radius:18px 18px 8px 8px;padding:4px 16px;color:var(--gold);font-weight:bold;font-style:italic}
+#dialog{border:1px solid #bf827a;border-radius:14px;box-shadow:0 5px 20px #0009;background:linear-gradient(115deg,rgba(65,20,35,var(--opacity)),rgba(12,7,12,calc(var(--opacity) + .12)));padding:10px 15px 8px}
+#line{margin:0;font-size:var(--font);line-height:1.4;max-height:26dvh;overflow:auto;overscroll-behavior:contain}
+#next{display:block;margin:5px 0 0 auto;padding:4px 12px;color:var(--gold);background:#1b1016a8;font-size:13px}
+#hint{position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;color:var(--gold);text-shadow:0 1px 5px #000}
+#overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#09050bd9;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.panel{width:min(100%,600px);max-height:100%;overflow:auto;background:linear-gradient(145deg,#321520,#10090d);border:1px solid #965764;border-radius:15px;padding:16px;box-shadow:0 10px 45px #000}
+.panel h2{color:var(--gold);margin:0 0 12px;font-style:italic}.panel header{position:sticky;top:0;background:#28131e;z-index:1;padding:4px 0;margin-bottom:8px}
+.panel label{display:block;margin:12px 0}.panel input[type=range]{width:100%;accent-color:#c35968}.panel input[type=checkbox]{accent-color:#c35968}
+.panel p{line-height:1.45}.panel .stack{display:grid;gap:9px}.entry{border-bottom:1px solid #6c3e48;padding:9px 0}.entry b{color:var(--gold)}
+#toast{position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#321623;border:1px solid #a55f69;border-radius:18px;padding:8px 15px;font:13px system-ui,sans-serif;max-width:90%;text-align:center}
+#error{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#10090d;z-index:10}
+@media(orientation:portrait){#art{object-position:center 25%}#menu{align-items:flex-end;background:linear-gradient(0deg,#090509f5 0%,#10090de6 25%,#34101e65 53%,transparent 78%)}.menu-inner{width:100%;max-width:410px;max-height:69%;margin:0 auto;padding:8px 8px 18px}h1{font-size:clamp(36px,10vw,62px)}h1 em{display:inline}.menu-inner button{min-height:43px}#location{max-width:100%;flex-basis:100%}.tools{justify-content:space-between;width:100%}.tools button{flex:1;padding:5px 6px}#line{max-height:32dvh}#bottom{padding-bottom:4px}}
+@media(orientation:landscape) and (max-height:420px){.menu-inner{gap:4px;padding-top:4px;padding-bottom:4px}.menu-inner button{min-height:29px;padding:5px 10px;font-size:13px}h1{font-size:clamp(24px,10vh,43px)}.eyebrow{font-size:8px;letter-spacing:.8px}.tools button{min-height:28px;padding:3px 7px}.tools{gap:3px}#location{padding:4px 8px;font-size:11px}#choices{gap:3px}#choices button{min-height:26px;padding:4px 9px;font-size:13px}#dialog{padding:7px 12px 4px}#line{max-height:23dvh;font-size:min(var(--font),16px);line-height:1.25}#speaker{font-size:14px;padding:3px 13px}#next{margin-top:3px;padding:3px 9px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><main id="app">
+<img id="blur" alt=""><img id="art" alt="Иллюстрация к сцене"><div id="shade"></div>
+<section id="menu"><div class="menu-inner"><div class="eyebrow">ТЁМНАЯ РОМАНТИКА / ВИЗУАЛЬНАЯ НОВЕЛЛА</div><h1>Жанна и <em>Шарлей</em></h1><div class="ornament">━━━━ ◇ ━━━━━</div>
+<button id="new" disabled>▶ &nbsp; Начать</button><button id="resume" disabled>◇ &nbsp; Продолжить</button><button id="chapters" disabled>▤ &nbsp; Главы</button><button id="settings">⚙ &nbsp; Настройки</button><small>v0.3 WEB · Три главы · Три финала<br>На iPhone удобнее играть горизонтально.</small></div></section>
+<section id="play" hidden><header><span id="location"></span><div class="tools"><button id="back" title="Назад" aria-label="Назад">↶</button><button id="auto" title="Авточтение" aria-label="Авточтение">▶</button><button id="history" title="История" aria-label="История">▤</button><button id="save" title="Сохранить" aria-label="Сохранить">◇</button><button id="hide" title="Скрыть интерфейс" aria-label="Скрыть интерфейс">◎</button><button id="gear" title="Настройки" aria-label="Настройки">⚙</button><button id="home" title="Меню" aria-label="Меню">⌂</button></div></header>
+<div id="bottom"><div id="choices"></div><section><span id="speaker"></span><div id="dialog"><p id="line"></p><button id="next">Далее ▾</button></div></section></div></section>
+<div id="hint" hidden>Коснитесь экрана, чтобы вернуть диалог</div>
+<div id="overlay" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><header><h2 id="panelTitle"></h2><button id="close">Закрыть</button></header><div id="panelBody"></div></section></div>
+<div id="toast" role="status" hidden></div><div id="error" hidden><div><h2>Не удалось загрузить игру</h2><p id="errorText"></p><button id="retry">Повторить</button></div></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const base='../ios/JeanneCharley/Game/';
+const artURL=name=>base+'Assets.xcassets/'+encodeURIComponent(name)+'.imageset/art.jpg';
+const storage='jeanne-charley-web-v03';
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(storage+key))??fallback}catch{return fallback}};
+const write=(key,value)=>{try{localStorage.setItem(storage+key,JSON.stringify(value));return true}catch{return false}};
+let story=[],byId=new Map(),progress=read('-progress',null),unlocked=read('-unlocked',1),settings=Object.assign({opacity:.56,font:17,motion:true},read('-settings',{}));
+let onMenu=true,hiddenUI=false,auto=false,timer=null,toastTimer=null,currentArt='',lastFocus=null,worker=null,downloading=false,offlineMessage='';
+const chapterStarts=['start','c2_love','c3_start'];
+const chapterNames=['Любовь до первого удара','Глава 2','Новогодний маскарад'];
+function applySettings(){document.documentElement.style.setProperty('--opacity',settings.opacity);document.documentElement.style.setProperty('--font',settings.font+'px');write('-settings',settings)}
+function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2200)}
+function current(){return progress&&byId.get(progress.id)}
+function validSave(){return progress&&byId.has(progress.id)&&Array.isArray(progress.trail)}
+function persist(notify=false){if(!validSave())return;unlocked=Math.max(unlocked,current().chapter||1);write('-unlocked',unlocked);const saved=write('-progress',progress);if(notify)toast(saved?'◇  Прогресс сохранён':'Не удалось сохранить: хранилище недоступно')}
+function setArt(name){if(currentArt===name)return;currentArt=name;const url=artURL(name);$('blur').src=url;$('art').src=url;if(settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&$('art').animate)$('art').animate([{opacity:.55},{opacity:1}],{duration:280,easing:'ease-out'});}
+function stopAuto(){auto=false;clearTimeout(timer);$('auto').textContent='▶';$('auto').setAttribute('aria-pressed','false')}
+function schedule(){clearTimeout(timer);const n=current();if(!auto||onMenu||hiddenUI||!$('overlay').hidden||!n||n.choices?.length||document.hidden)return;timer=setTimeout(advance,Math.max(4,n.text.length/15)*1000)}
+function showMenu(){persist();stopAuto();onMenu=true;hiddenUI=false;$('menu').hidden=false;$('play').hidden=true;$('hint').hidden=true;$('resume').disabled=!validSave();setArt('cover_clean')}
+function begin(id,resume=false){if(!resume)progress={id,trail:[]};if(!validSave())return;closePanel();onMenu=false;hiddenUI=false;stopAuto();$('menu').hidden=true;$('play').hidden=false;$('hint').hidden=true;render();persist()}
+function move(id){if(!byId.has(id)||!current())return;progress.trail.push(progress.id);progress.id=id;render();persist()}
+function advance(){const n=current();if(!n||n.choices?.length||onMenu||hiddenUI)return;if(n.next)move(n.next);else showMenu()}
+function render(){const n=current();if(!n)return;setArt(n.art);$('location').textContent='◇ Глава '+(n.chapter||1)+' · '+n.location;$('speaker').textContent='◇ '+n.speaker+' ◇';$('line').textContent=n.text;$('line').scrollTop=0;$('choices').replaceChildren();for(const c of n.choices||[]){const b=document.createElement('button');b.textContent='◇  '+c.text;b.onclick=()=>{stopAuto();move(c.target)};$('choices').append(b)}$('next').hidden=!!n.choices?.length;$('next').textContent=n.next?'Далее ▾':'Финал · В меню';$('back').disabled=!progress.trail.length;if(n.choices?.length)stopAuto();schedule();for(const id of [n.next,...(n.choices||[]).map(c=>c.target)]){const a=byId.get(id)?.art;if(a&&a!==n.art){const i=new Image();i.src=artURL(a)}}}
+function openPanel(title){stopAuto();lastFocus=document.activeElement;$('panelTitle').textContent=title;$('panelBody').replaceChildren();$('overlay').hidden=false;$('close').focus();return $('panelBody')}
+function closePanel(){const wasOpen=!$('overlay').hidden;$('overlay').hidden=true;if(wasOpen&&lastFocus?.isConnected&&!lastFocus.disabled)lastFocus.focus();lastFocus=null}
+function addButton(parent,label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=fn;parent.append(b);return b}
+function openChapters(){const p=openPanel('Главы');p.className='stack';chapterNames.forEach((name,i)=>addButton(p,(i+1)+'. '+name+(unlocked<i+1?' · закрыто':''),()=>{if(!validSave()||confirm('Начать эту главу? Текущий прогресс будет заменён.'))begin(chapterStarts[i])},unlocked<i+1))}
+function openHistory(){const p=openPanel('История диалогов');p.className='';for(const id of [...progress.trail,progress.id]){const n=byId.get(id);if(!n)continue;const div=document.createElement('div');div.className='entry';const b=document.createElement('b');b.textContent=n.speaker;const t=document.createElement('p');t.textContent=n.text;div.append(b,t);p.append(div)}p.lastElementChild?.scrollIntoView({block:'end'})}
+function updateOfflineStatus(){const p=$('offlineStatus');if(p)p.textContent=offlineMessage;const b=$('downloadOffline');if(b)b.disabled=downloading||!worker}
+function openSettings(){const p=openPanel('Настройки');p.className='stack';function range(label,key,min,max,step){const l=document.createElement('label'),v=document.createElement('span'),r=document.createElement('input');v.textContent=label+': '+settings[key];r.type='range';r.min=min;r.max=max;r.step=step;r.value=settings[key];r.oninput=()=>{settings[key]=Number(r.value);v.textContent=label+': '+settings[key];applySettings()};l.append(v,r);p.append(l)}
+range('Плотность диалога','opacity',.35,.85,.05);range('Размер текста','font',14,21,1);const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=settings.motion;c.onchange=()=>{settings.motion=c.checked;applySettings()};l.append(c,' Плавная смена сцен');p.append(l);addButton(p,'Вернуть настройки по умолчанию',()=>{settings={opacity:.56,font:17,motion:true};applySettings();closePanel();openSettings()});
+const offline=addButton(p,'Скачать все сцены для игры без интернета',()=>{if(!worker)return;downloading=true;offlineMessage='Подготовка загрузки…';updateOfflineStatus();worker.postMessage({type:'download'})},!worker||downloading);offline.id='downloadOffline';const status=document.createElement('small');status.id='offlineStatus';status.textContent=offlineMessage||'Для сохранения всей игры на устройстве нужна первая загрузка по сети.';p.append(status);const tip=document.createElement('p');tip.textContent='Установка на iPhone: откройте игру в Safari → Поделиться → На экран «Домой». Сохранения хранятся на этом устройстве.';p.append(tip)}
+$('new').onclick=()=>{if(!validSave()||confirm('Начать заново? Текущее сохранение будет заменено.'))begin('start')};$('resume').onclick=()=>begin('start',true);$('chapters').onclick=openChapters;$('settings').onclick=openSettings;$('gear').onclick=openSettings;$('history').onclick=openHistory;$('save').onclick=()=>persist(true);$('home').onclick=showMenu;$('close').onclick=closePanel;$('next').onclick=advance;$('back').onclick=()=>{stopAuto();if(progress.trail.length){progress.id=progress.trail.pop();render();persist()}};$('auto').onclick=()=>{if(auto){stopAuto();return}if(current()?.choices?.length)return;auto=true;$('auto').textContent='Ⅱ';$('auto').setAttribute('aria-pressed','true');schedule()};$('hide').onclick=()=>{stopAuto();hiddenUI=true;$('play').hidden=true;$('hint').hidden=false};$('app').addEventListener('click',e=>{if(hiddenUI&&e.target.id!=='hide'){hiddenUI=false;$('play').hidden=false;$('hint').hidden=true}});$('dialog').addEventListener('click',e=>{if(e.target.id!=='next'&&!getSelection()?.toString())advance()});$('retry').onclick=()=>location.reload();document.addEventListener('visibilitychange',schedule);document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('overlay').hidden)closePanel();else if(hiddenUI){hiddenUI=false;$('play').hidden=false;$('hint').hidden=true}else if(!onMenu)showMenu();return}if(e.key==='ArrowRight'&&!onMenu&&$('overlay').hidden&&!hiddenUI)advance()});
+$('art').addEventListener('error',()=>{if(currentArt)toast('Не удалось загрузить иллюстрацию. Проверьте сеть.')});
+async function init(){applySettings();setArt('cover_clean');try{const response=await fetch(base+'Story.json');if(!response.ok)throw Error('HTTP '+response.status);story=await response.json();byId=new Map(story.map(n=>[n.id,n]));if(story.length!==231||byId.size!==story.length||new Set(story.map(n=>n.art)).size!==80||!chapterStarts.every(id=>byId.has(id))||story.some(n=>[n.next,...(n.choices||[]).map(c=>c.target)].filter(Boolean).some(id=>!byId.has(id))))throw Error('Неполные данные версии 0.3');if(!validSave())progress=null;else unlocked=Math.max(unlocked,current().chapter||1);$('new').disabled=false;$('chapters').disabled=false;showMenu()}catch(e){$('errorText').textContent=String(e);$('error').hidden=false}}
+if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d?.type==='progress')offlineMessage='Загружено '+d.done+' из '+d.total+' кадров';if(d?.type==='offline-ready'){downloading=false;offlineMessage='Все сцены сохранены на устройстве.';toast('Игра готова к офлайн-запуску')}if(d?.type==='offline-error'){downloading=false;offlineMessage='Загрузка не завершена. Проверьте сеть и свободное место.'}updateOfflineStatus()});navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{worker=r.active;updateOfflineStatus()}).catch(()=>{offlineMessage='Офлайн-режим недоступен в этом браузере.';updateOfflineStatus()})}
+init();
+</script></body></html>
