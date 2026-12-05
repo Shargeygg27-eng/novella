@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
     defaults:
       run:
         working-directory: ios/JeanneCharley
@@ -20,15 +22,36 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate story and assets
         run: python3 validate_story.py
-      - run: brew install xcodegen
+      - name: Identify toolchain
+        id: toolchain
+        run: |
+          echo "version=$(xcodebuild -version | tr '\n' '-' | tr -cd '[:alnum:]._-')" >> "$GITHUB_OUTPUT"
+      - name: Cache Homebrew downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/Homebrew/downloads
+          key: homebrew-xcodegen-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}
+          restore-keys: |
+            homebrew-xcodegen-${{ runner.os }}-${{ runner.arch }}-
+      - name: Install XcodeGen if missing
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Restore incremental Xcode build cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/ios/JeanneCharley/build
+          key: novel-dd-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('ios/JeanneCharley/project.yml', 'ios/JeanneCharley/Game/**') }}
+          restore-keys: |
+            novel-dd-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-
       - run: xcodegen generate
       - run: xcodebuild -project JeanneCharley.xcodeproj -scheme JeanneCharley -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - run: |
+          rm -rf Payload JeanneCharley-v0.4-unsigned.ipa
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/JeanneCharley.app Payload/
-          zip -qr JeanneCharley-v0.3-unsigned.ipa Payload
+          zip -qr JeanneCharley-v0.4-unsigned.ipa Payload
+          unzip -tq JeanneCharley-v0.4-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: JeanneCharley-v0.3-unsigned
-          path: ios/JeanneCharley/JeanneCharley-v0.3-unsigned.ipa
+          name: JeanneCharley-v0.4-unsigned
+          path: ios/JeanneCharley/JeanneCharley-v0.4-unsigned.ipa
           if-no-files-found: error
