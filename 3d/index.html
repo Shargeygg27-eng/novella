@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Жанна и Шарлей — 3D v0.1</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Жанна и Шарлей — 3D v0.2</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101726;color:#fff;font:15px system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}button{font:inherit;color:white;border:1px solid #ffffff44;background:#202d42d9;border-radius:12px;padding:10px 15px;cursor:pointer;touch-action:manipulation}button:active{background:#6688a0}#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#hud>*{pointer-events:auto}.tag{background:#172337ba;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px)}.small{font-size:11px;color:#c1d9e8;letter-spacing:1.5px}#place{font-size:17px;font-weight:700}#dialog{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,700px);background:#101b2cdd;border:1px solid #8eafd25c;border-radius:16px;padding:14px 18px;box-shadow:0 12px 50px #0006;backdrop-filter:blur(12px);max-height:56%;overflow:auto;touch-action:pan-y}#speaker{color:#f5ce90;font-weight:800;margin-bottom:5px}#line{line-height:1.45;white-space:pre-wrap}#choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#choices button{text-align:left;flex:1 1 200px}#joystick{position:absolute;left:calc(25px + env(safe-area-inset-left));bottom:calc(25px + env(safe-area-inset-bottom));width:104px;height:104px;background:#17233765;border:1px solid #ffffff66;border-radius:50%;touch-action:none}#stick{position:absolute;width:43px;height:43px;background:#ffffff88;border:1px solid white;border-radius:50%;left:30px;top:30px;pointer-events:none}#interact{position:absolute;right:calc(25px + env(safe-area-inset-right));bottom:calc(35px + env(safe-area-inset-bottom));border-radius:50%;width:83px;height:83px;font-size:12px;font-weight:700}#hint{position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center;max-width:85%;color:#fff;text-shadow:0 2px 6px black;pointer-events:none}#menu{position:absolute;inset:0;background:#0b1528b8;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;backdrop-filter:blur(8px)}#menu>div{max-width:520px}h1{font:700 clamp(29px,6vw,56px) Georgia,serif;margin:10px 0;color:#ffe5b1}#chapters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:15px 0}#status{color:#dbe8f6;line-height:1.5} [hidden]{display:none!important}@media(max-height:500px){#dialog{padding:10px 15px;font-size:13px}#choices{margin-top:7px}#choices button{padding:7px 10px}#hud .tag{padding:6px 9px}}
 </style></head>
-<body><div id="hud" hidden><div class="tag"><div class="small">ЖАННА И ШАРЛЕЙ · 3D</div><div id="place"></div></div><div><button id="mode">Исследовать</button> <button id="back">Меню</button></div></div>
+<body><div id="hud" hidden><div class="tag"><div class="small">ЖАННА И ШАРЛЕЙ · 3D</div><div id="place"></div></div><div><button id="portrait">Облик</button> <button id="mode">Исследовать</button> <button id="back">Меню</button></div></div>
 <div id="hint" hidden></div><div id="dialog" hidden><div id="speaker"></div><div id="line"></div><div id="choices"></div></div><div id="joystick" hidden><div id="stick"></div></div><button id="interact" hidden>Диалог</button>
-<div id="menu"><div><div class="small">ИГРОВОЙ ПРОТОТИП · V0.1</div><h1>Жанна и Шарлей</h1><p id="status">Загрузка 3D-движка…</p><div id="chapters"></div><button id="resume" hidden>Продолжить</button><p class="small">WASD / стрелки или джойстик · поворот камеры свайпом</p><a href="../ios/JeanneCharley/demo.html" style="color:#c1d9e8">Оригинальная новелла</a></div></div>
+<div id="menu"><div><div class="small">ИГРОВОЙ ПРОТОТИП · V0.2</div><h1>Жанна и Шарлей</h1><p id="status">Загрузка 3D-движка…</p><div id="chapters"></div><button id="resume" hidden>Продолжить</button><p class="small">WASD / стрелки или джойстик · поворот камеры свайпом</p><a href="../ios/JeanneCharley/demo.html" style="color:#c1d9e8">Оригинальная новелла</a></div></div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -28,29 +28,133 @@ function part(parent,g,c,x,y,z,sx,sy,sz){const m=new T.Mesh(g,mat(c));m.position
 const box=(p,c,x,y,z,sx,sy,sz)=>part(p,boxGeo,c,x,y,z,sx,sy,sz);
 const ball=(p,c,x,y,z,sx,sy,sz)=>part(p,sphereGeo,c,x,y,z,sx,sy,sz);
 const cyl=(p,c,x,y,z,sx,sy,sz)=>part(p,cylGeo,c,x,y,z,sx,sy,sz);
-const palette={
-zhanna:{skin:0xf5cbb0,hair:0xa66b38,shirt:0xeee4d7,pants:0x354968,eyes:0x527f98,body:1},
-charley:{skin:0xe9bc9d,hair:0x352a2b,shirt:0x992d38,pants:0x462b37,eyes:0x64768b,body:1.14},double:{skin:0x211c29,hair:0x24202d,shirt:0x691b29,pants:0x261f2b,eyes:0xde5560,body:1.14},
-anya:{skin:0xf3d1ba,hair:0xf1ce77,shirt:0x8c777e,pants:0x494553,eyes:0x729995,body:.96},
-roma:{skin:0xeac5a5,hair:0x76513a,shirt:0x3e454f,pants:0x2d3440,eyes:0x807654,body:1.13}
+// Character reference art from the original iOS game. Face crops use original image pixels.
+const referenceSpecs={
+ zhanna:{art:'room',crop:[786,100,150,207],size:[1672,585]},
+ charley:{art:'festive_hall_group',crop:[815,103,127,158],size:[1672,941]},
+ anya:{art:'meeting_three',crop:[161,204,107,117],size:[1672,941]},
+ roma:{art:'group_run',crop:[961,201,125,144],size:[1672,941]}
 };
-function avatar(id){const p=palette[id],g=new T.Group();g.scale.setScalar(p.body);
-box(g,p.shirt,0,1.11,0,.49,.66,.30);box(g,p.pants,0,.73,0,.42,.20,.29);
-cyl(g,p.skin,0,1.49,0,.105,.17,.105);ball(g,p.skin,0,1.77,0,.235,.29,.21);
-ball(g,p.hair,0,1.92,-.035,.25,.19,.235);ball(g,p.hair,-.205,1.78,-.04,.075,.22,.17);ball(g,p.hair,.205,1.78,-.04,.075,.22,.17);
-if(id==='zhanna'||id==='anya'){ball(g,p.hair,0,1.60,-.15,.245,.35,.115);ball(g,p.hair,-.20,1.58,-.06,.07,.29,.11);ball(g,p.hair,.20,1.58,-.06,.07,.29,.11)}
-for(const side of [-1,1]){ball(g,0xfff8ef,side*.091,1.80,.184,.073,.043,.031);ball(g,p.eyes,side*.091,1.80,.209,.029,.035,.012);ball(g,0x18202d,side*.091,1.80,.217,.015,.022,.006);box(g,p.hair,side*.09,1.87,.189,.11,.015,.018)}
-ball(g,p.skin,0,1.75,.204,.027,.037,.031);box(g,0xb27672,0,1.665,.185,.07,.014,.017);
-if(id==='roma'){for(const side of [-1,1]){const ring=new T.Mesh(new T.TorusGeometry(.082,.009,5,14),mat(0x28272a));ring.position.set(side*.09,1.80,.225);g.add(ring)}box(g,0x28272a,0,1.80,.225,.04,.015,.01)}
-if(id==='charley'||id==='double'){cyl(g,0xf5ebdf,0,1.98,0,.26,.075,.26);const hat=new T.Mesh(new T.ConeGeometry(.235,.43,14),mat(0xb72d3d));hat.position.set(.03,2.18,-.045);hat.rotation.z=-.23;g.add(hat);ball(g,0xf5ebdf,.08,2.39,-.04,.075,.075,.075);box(g,0xeee4d7,0,1.10,.158,.085,.59,.035);box(g,0x23252b,0,.86,0,.52,.11,.32);box(g,0xd1a65a,0,.86,.17,.13,.11,.035)}
-if(id==='roma'){box(g,0x818893,.37,1.02,.25,.45,.32,.38);box(g,0x293547,.37,1.02,.449,.33,.23,.025);box(g,0xc0c6ce,.53,1.02,.47,.045,.18,.025)}
-g.userData.legs=[];g.userData.arms=[];
-for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.12,.72,0);g.add(leg);box(leg,p.pants,0,-.32,0,.18,.61,.20);box(leg,0x28313a,0,-.66,.04,.21,.13,.31);g.userData.legs.push(leg);
-const arm=new T.Group();arm.position.set(side*.30,1.39,0);g.add(arm);arm.rotation.z=side*.09;box(arm,p.shirt,0,-.21,0,.17,.43,.20);ball(arm,p.skin,0,-.49,0,.083,.11,.083);g.userData.arms.push(arm)}
-return g}
+const faceMaps={};
+const artBase='../ios/JeanneCharley/Game/Assets.xcassets/';
+function loadArtFace(id,spec){return new Promise(resolve=>{
+ const img=new Image();let done=false;const finish=()=>{if(!done){done=true;resolve()}};
+ const timer=setTimeout(finish,4500);
+ img.onload=()=>{if(done)return;try{
+ const c=document.createElement('canvas');c.width=256;c.height=320;const ctx=c.getContext('2d');
+ const [x,y,w,h]=spec.crop,[sw,sh]=spec.size;
+ ctx.drawImage(img,x*img.naturalWidth/sw,y*img.naturalHeight/sh,w*img.naturalWidth/sw,h*img.naturalHeight/sh,0,0,256,320);
+ // Feather the edge so the original painted facial features merge into curved geometry.
+ ctx.globalCompositeOperation='destination-in';ctx.save();ctx.translate(128,160);ctx.scale(128,160);const mask=ctx.createRadialGradient(0,0,.65,0,0,1);mask.addColorStop(0,'rgba(255,255,255,1)');mask.addColorStop(.83,'rgba(255,255,255,1)');mask.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=mask;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());faceMaps[id]=tex;
+ }catch(e){console.warn('Face texture fallback',id,e)}clearTimeout(timer);finish()};
+ img.onerror=()=>{clearTimeout(timer);finish()};img.src=artBase+spec.art+'.imageset/art.jpg';
+})}
+$('status').textContent='Загрузка оригинальных текстур персонажей…';
+await Promise.all(Object.entries(referenceSpecs).map(([id,spec])=>loadArtFace(id,spec)));
+const palette={
+ zhanna:{skin:0xbd8269,hair:0x211c23,shirt:0x202235,pants:0x222334,eyes:0x4a2d23,height:1.75,wide:.96},
+ charley:{skin:0xc2b1ab,hair:0xa16a3c,shirt:0x901f32,pants:0x70182b,eyes:0x23151b,height:2.05,wide:1.23},
+ double:{skin:0x27232d,hair:0x211b24,shirt:0x57182a,pants:0x351b29,eyes:0xf53f50,height:2.05,wide:1.23},
+ anya:{skin:0xd19c7a,hair:0xc29a64,shirt:0x706059,pants:0x63544f,eyes:0x685443,height:1.66,wide:1.06},
+ roma:{skin:0xc08d70,hair:0x76513a,shirt:0x564744,pants:0x50443e,eyes:0x615044,height:1.87,wide:.82}
+};
+const profCache=new Map();
+function shaped(parent,color,profile,x,y,z,rx,depth=1){
+ const key=JSON.stringify(profile);let geo=profCache.get(key);
+ if(!geo){geo=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),20);profCache.set(key,geo)}
+ const m=new T.Mesh(geo,mat(color));m.position.set(x,y,z);m.scale.set(rx,1,rx*depth);parent.add(m);return m
+}
+const torsoProfile=[[0,-.31],[.72,-.31],[.94,-.25],[.96,-.13],[.90,-.02],[1.04,.12],[1.05,.20],[.91,.27],[.58,.32],[0,.32]];
+const sleeveProfile=[[0,-.51],[.64,-.51],[.78,-.46],[.82,-.36],[.9,-.22],[1.08,-.08],[1,.04],[.7,.07],[0,.07]];
+const legProfile=[[0,-.64],[.60,-.64],[.73,-.60],[.72,-.48],[.80,-.34],[.95,-.14],[1.02,-.04],[.82,.05],[0,.05]];
+const coatProfile=[[0,-.38],[1,-.38],[1.07,-.30],[.96,-.20],[.85,-.04],[.72,.17],[0,.20]];
+function line3(parent,color,points,r=.012){const curve=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)));const m=new T.Mesh(new T.TubeGeometry(curve,Math.max(8,points.length*4),r,5,false),mat(color));parent.add(m);return m}
+function lock(parent,color,points,r=.055){return line3(parent,color,points,r)}
+function facePatch(parent,id,p){
+ const tex=faceMaps[id];if(!tex)return false;
+ const pos=[],uv=[],idx=[],nx=16,ny=20;
+ for(let j=0;j<=ny;j++){const v=j/ny,Y=(v-.5)*.406;for(let i=0;i<=nx;i++){const u=i/nx,X=(u-.5)*.319;
+ const zz=.162*Math.sqrt(Math.max(.04,1-(X/.19)**2-(Y/.247)**2))+.018;
+ pos.push(X,1.77+Y,zz);uv.push(u,v)}}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,b,d,a,d,c)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+ const material=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.025,side:T.DoubleSide});
+ const mesh=new T.Mesh(geo,material);mesh.renderOrder=2;parent.add(mesh);return true
+}
+function avatar(id){
+ const p=palette[id],g=new T.Group(),wide=p.wide;g.userData.character=id;g.scale.setScalar(p.height/1.98);
+ const santa=id==='charley'||id==='double',female=id==='zhanna'||id==='anya',fur=id==='double'?0x777080:0xe0d4c7;
+ const body=new T.Group();g.add(body);body.scale.x=wide;
+ shaped(body,p.shirt,torsoProfile,0,1.12,0,.235,.73);
+ ball(body,p.pants,0,.77,0,.235,.14,.15);
+ if(santa){shaped(body,p.shirt,coatProfile,0,.85,0,.30,.70);shaped(body,0x231f29,[[0,-.055],[1,-.055],[1,.055],[0,.055]],0,.93,0,.29,.69);box(body,0xc19456,0,.93,.205,.135,.12,.038);box(body,0x28232b,0,.93,.23,.085,.075,.025);
+ line3(body,fur,[[0,1.42,.105],[0,1.32,.17],[0,1.12,.18],[0,.99,.20]],.069);line3(body,fur,[[0,.57,.21],[0,.73,.23],[0,.87,.21]],.06);
+ for(let i=0;i<18;i++){let a=i/18*Math.PI*2;ball(body,fur,.30*Math.sin(a),.48,.21*Math.cos(a),.065,.048,.048)}
+ }else if(id==='zhanna'){
+ for(const side of [-1,1]){line3(body,0xaa2534,[[side*.14,1.39,.06],[side*.195,1.28,.13],[side*.19,1.10,.14],[side*.16,.88,.12]],.037)}
+ line3(body,0xc9bdba,[[0,1.41,.11],[0,1.29,.17],[0,1.08,.177],[0,.84,.14]],.008);
+ box(body,0xc8bfc0,0,1.30,.177,.025,.038,.016);
+ for(const side of [-1,1]){const collar=ball(body,p.shirt,side*.075,1.425,.025,.09,.08,.105);collar.rotation.z=side*.28}
+ for(let i=0;i<3;i++){const m=ball(body,0xd4cac2,-.105+i*.024,1.28,.158,.013,.028,.009);m.rotation.z=(i-1)*.52}
+ }else{
+ for(let i=0;i<5;i++){let side=i%2?1:-1;ball(body,0x463b37,side*(.08+i*.018),1.01+i*.07,.169,.028,.015,.006)}
+ line3(body,0x928074,[[-.12,1.35,.13],[0,1.29,.16],[.12,1.35,.13]],.018);
+ }
+ cyl(g,p.skin,0,1.465,0,.080,.15,.077);
+ ball(g,p.skin,0,1.77,0,.19,.247,.162);
+ for(const side of [-1,1])ball(g,p.skin,side*.183,1.76,-.003,.036,.063,.029);
+ const textured=id!=='double'&&facePatch(g,id,p);
+ if(!textured){
+  for(const side of [-1,1]){let eye=ball(g,santa?0x211b25:0xe7d5c9,side*.074,1.80,.143,.061,.032,.025);eye.rotation.z=side*.17;ball(g,p.eyes,side*.074,1.8,.165,.025,.026,.008);line3(g,p.hair,[[side*.025,1.86,.159],[side*.075,1.875,.152],[side*.12,1.856,.13]],.009)}
+  ball(g,p.skin,0,1.755,.16,.022,.036,.036);
+  if(santa)ball(g,0x1d141c,0,1.67,.149,.081,.047,.021);else line3(g,0x8c4c48,[[-.04,1.68,.15],[0,1.674,.157],[.04,1.68,.15]],.009)
+ }
+ // Curved scalp and individually modelled locks, not a flat billboard.
+ ball(g,p.hair,0,1.91,-.044,.194,.145,.16);
+ ball(g,p.hair,0,1.77,-.118,.182,.205,.11);
+ if(female){
+  const length=id==='zhanna'?.69:.48;
+  for(let i=0;i<9;i++){let a=(i/8-.5)*Math.PI*1.14;let x=Math.sin(a)*.175,z=-.10-Math.cos(a)*.09;
+   lock(g,i%3===0?(id==='zhanna'?0x30232b:0xd7b37f):p.hair,[[x*.52,1.994,-.025],[x,1.85,z],[x*1.25,1.64,z-.035],[x*1.34,1.50-length*.43,z-.015],[x*1.46,1.45-length*.69,z+.035]],id==='zhanna'?.055:.048)}
+  for(const side of [-1,1])for(let i=0;i<3;i++){let x=side*(.145+i*.028);lock(g,i===1?(id==='zhanna'?0x36282f:0xd7b17b):p.hair,[[side*.025,1.99,.025],[x*.74,1.94,.075],[x,1.81,.08],[x*1.12,1.55,.09],[x*1.18,1.48-length*.49,.04]],.039-i*.005)}
+ }else if(santa){
+  for(const side of [-1,1])for(let i=0;i<4;i++){let x=side*(.155+i*.026);lock(g,i%2?0xa26b43:p.hair,[[x*.72,1.94,-.02],[x,1.79,.02],[x+side*.035,1.68,.065],[x-side*.012,1.57,.10],[x+side*.032,1.48,.075]],.043)}
+  const hat=new T.Mesh(new T.LatheGeometry([[0,0],[.235,0],[.223,.105],[.155,.24],[.075,.32],[0,.38]].map(([r,y])=>new T.Vector2(r,y)),20),mat(p.shirt));hat.position.set(0,1.96,-.035);hat.rotation.z=-.33;g.add(hat);
+  for(let i=0;i<22;i++){let a=i/22*Math.PI*2;ball(g,fur,Math.sin(a)*.195,1.985+Math.sin(a)*.037,Math.cos(a)*.16-.02,.055,.05,.052)}ball(g,fur,.145,2.29,-.035,.069,.069,.069);
+ }else{
+  for(let i=0;i<7;i++)lock(g,i%2?0x896348:p.hair,[[ -.145+i*.035,1.94,.035],[-.16+i*.032,2.01,-.015],[-.095+i*.035,2.07,-.035],[.015+i*.025,2.015,-.09]],.044);
+  if(!textured){for(const side of [-1,1]){const ring=new T.Mesh(new T.TorusGeometry(.071,.008,6,18),mat(0x28262c));ring.scale.y=.74;ring.position.set(side*.079,1.8,.179);g.add(ring)}box(g,0x28262c,0,1.8,.181,.027,.009,.012)}
+ }
+ g.userData.legs=[];g.userData.arms=[];
+ for(const side of [-1,1]){
+  const leg=new T.Group();leg.position.set(side*.115*wide,.73,0);g.add(leg);
+  shaped(leg,p.pants,legProfile,0,0,0,.107*wide,1.03);
+  if(id==='zhanna'){for(let i=0;i<2;i++)line3(leg,i===0?0xc1b8bb:0xa32a3d,[[side*.104,-.055,.03+i*.023],[side*.094,-.31,.03+i*.021],[side*.078,-.60,.025+i*.018]],.009)}
+  if(id==='anya'||id==='roma'){ball(leg,0x99715b,0,-.32,.106,.045,.055,.006);line3(leg,0x3f3434,[[-.04,-.29,.107],[.02,-.33,.115],[.046,-.30,.104]],.009)}
+  ball(leg,0x28272f,0,-.64,.055,.112*wide,.082,.177);ball(leg,0x38343a,0,-.602,-.025,.108*wide,.11,.092);
+  g.userData.legs.push(leg);
+  const arm=new T.Group();arm.position.set(side*.244*wide,1.39,0);arm.rotation.z=side*.10;g.add(arm);
+  shaped(arm,p.shirt,sleeveProfile,0,0,0,.107*wide,1);
+  if(id==='zhanna'){shaped(arm,0xac2334,[[0,-.18],[1,-.18],[1,.024],[0,.024]],0,0,0,.108*wide,1);shaped(arm,0xc8bcbc,[[0,-.265],[1,-.265],[1,-.18],[0,-.18]],0,0,0,.102*wide,1);for(let i=0;i<2;i++)line3(arm,0xc5babc,[[side*.091,-.26,.025+i*.024],[side*.087,-.37,.025+i*.024],[side*.072,-.48,.024+i*.024]],.008)}
+  if(santa){for(let i=0;i<12;i++){let a=i/12*Math.PI*2;ball(arm,fur,Math.sin(a)*.084*wide,-.46,Math.cos(a)*.08,.035,.038,.035)}}
+  ball(arm,santa?0x24212a:p.skin,0,-.54,0,.068*wide,.095,.063);ball(arm,santa?0x24212a:p.skin,-side*.046,-.52,.045,.027,.046,.023);
+  g.userData.arms.push(arm)
+ }
+ if(id==='roma'){
+  const oven=new T.Group();oven.position.set(.13,1.03,.28);oven.rotation.z=-.11;g.add(oven);
+  box(oven,0x9e9690,0,0,0,.47,.31,.29);box(oven,0x302b31,-.055,0,.151,.32,.22,.022);box(oven,0x4c3f41,-.055,0,.165,.27,.17,.012);
+  for(const y of [-.055,.055])cyl(oven,0x69616a,.175,y,.165,.032,.028,.032).rotation.x=Math.PI/2;
+  for(const arm of g.userData.arms){arm.rotation.x=-.8;arm.rotation.z*=.5}
+ }
+ if(id==='charley'){const axe=new T.Group();axe.position.set(.33,1.03,.25);axe.rotation.z=-.46;g.add(axe);cyl(axe,0x79513d,0,0,0,.029,1.04,.029);const head=new T.Shape();head.moveTo(-.03,.43);head.lineTo(.18,.39);head.quadraticCurveTo(.26,.55,.18,.67);head.lineTo(-.03,.57);head.closePath();const blade=new T.Mesh(new T.ExtrudeGeometry(head,{depth:.035,bevelEnabled:false}),mat(0x9c9b9d));axe.add(blade)}
+ return g
+}
+const npcModels=new Map();
+function npc(id){if(!npcModels.has(id))npcModels.set(id,avatar(id));return npcModels.get(id)}
 const player=avatar('zhanna');scene.add(player);
 function zone(s){const l=s.location||'';if(l.includes('Общежитие'))return 'dorm';if(l.includes('Терраса'))return 'roof';if(l.includes('Двор')||l.includes('Крыльцо')||l.includes('Выход')||l.includes('Финал'))return 'yard';if(l.includes('Лестница'))return 'stairs';if(l.includes('Подсобка'))return 'storage';if(l.includes('Радиорубка'))return 'radio';if(l.includes('Актовый зал')||l.includes('Зал репетиций'))return 'stage';if(l.includes('Кухня'))return 'kitchen';if(l.includes('Вестибюль'))return 'lobby';if(l.includes('Конец главы'))return 'yard';return 'hall'}
-let location='',current='start',active=false,dialog=true,yaw=0,pitch=.50,bounds=5,obstacles=[],target=new T.Vector3(0,0,-2.5);
+let location='',current='start',active=false,dialog=true,portrait=false,yaw=0,pitch=.50,bounds=5,obstacles=[],target=new T.Vector3(0,0,-2.5);
 const marker=new T.Mesh(new T.TorusGeometry(.37,.04,8,32),mat(0xf6d393));marker.rotation.x=-Math.PI/2;marker.position.y=.045;scene.add(marker);marker.visible=false;
 function obstacle(x,z,sx,sz){obstacles.push({x,z,sx,sz})}
 function furniture(c,x,y,z,sx,sy,sz){box(world,c,x,y,z,sx,sy,sz);obstacle(x,z,sx,sz)}
@@ -71,12 +175,12 @@ else if(key==='stairs'){for(let i=0;i<7;i++)box(world,0x9b989b,3.6,.10+i*.1,-3.8
 else{for(let side of [-1,1])for(let i=0;i<4;i++){let z=-4+i*2.5;box(world,0x75889d,side*5.31,1.2,z,.17,2.35,1.15);box(world,0x273b4d,side*5.2,1.2,z+.34,.06,.12,.08)}for(let i=0;i<4;i++)box(world,0xf2e5ce,0,3.4,-4+i*2.4,1.8,.08,.28);if(key==='lobby')tree(3.9,-2.9)}
 player.position.set(0,0,3.4);yaw=0;
 }
-function setMode(isDialog){dialog=isDialog;$('dialog').hidden=!isDialog||!active;$('joystick').hidden=isDialog||!active;$('interact').hidden=isDialog||!active;$('hint').hidden=isDialog||!active;$('mode').textContent=isDialog?'Исследовать':'К диалогу';marker.visible=!isDialog&&active;joy.set(0,0);resetStick()}
-function populateCast(s){clearGroup(cast);const who={'Шарлей':'charley','Аня':'anya','Рома':'roma','Двойник':'double'};let ids=[];if(who[s.speaker])ids.push(who[s.speaker]);const art=s.art||'';if(/couple|meeting_three|courtyard_hug|courtyard_kiss|conflict_three/.test(art))ids.push('charley');if(/old_couple|argument|clash|conflict_three/.test(art))ids.push('anya');if(/group|auditorium_hide|conflict_three/.test(art))ids.push('charley','anya','roma');if(/double/.test(art))ids.push('double');if(/roma|microwave/.test(art))ids.push('roma');ids=[...new Set(ids)];ids.forEach((id,i)=>{const a=avatar(id);a.position.set((i-(ids.length-1)/2)*1.25,0,-1.7);cast.add(a)});target.set(0,0,-.6);marker.position.set(target.x,.05,target.z)}
+function setMode(isDialog){portrait=false;dialog=isDialog;$('dialog').hidden=!isDialog||!active;$('joystick').hidden=isDialog||!active;$('interact').hidden=isDialog||!active;$('hint').hidden=isDialog||!active;$('mode').textContent=isDialog?'Исследовать':'К диалогу';marker.visible=!isDialog&&active;joy.set(0,0);resetStick()}
+function populateCast(s){clearGroup(cast);const who={'Шарлей':'charley','Аня':'anya','Рома':'roma','Двойник':'double'};let ids=[];if(who[s.speaker])ids.push(who[s.speaker]);const art=s.art||'';if(/couple|meeting_three|courtyard_hug|courtyard_kiss|conflict_three/.test(art))ids.push('charley');if(/old_couple|argument|clash|conflict_three/.test(art))ids.push('anya');if(/group|auditorium_hide|conflict_three/.test(art))ids.push('charley','anya','roma');if(/double/.test(art))ids.push('double');if(/roma|microwave/.test(art))ids.push('roma');ids=[...new Set(ids)];ids.forEach((id,i)=>{const a=npc(id);a.position.set((i-(ids.length-1)/2)*1.25,0,-1.7);cast.add(a)});target.set(0,0,-.6);marker.position.set(target.x,.05,target.z)}
 function show(id){if(id==='start_menu'){openMenu();return}const s=story[id];if(!s){$('line').textContent='Сюжетный блок отсутствует: '+id;return}current=id;const key=zone(s);if(location!==key)makeLocation(key);populateCast(s);$('place').textContent=s.location||'';$('speaker').textContent=s.speaker||'';$('line').textContent=s.text||'';$('choices').replaceChildren();for(const c of s.choices||[]){const b=document.createElement('button');b.textContent=c.text;b.onclick=()=>show(c.next);$('choices').append(b)}if(!s.choices.length){const b=document.createElement('button');b.textContent='В главное меню';b.onclick=openMenu;$('choices').append(b)}try{localStorage.setItem('jeanne-charley-3d-scene',id)}catch{}setMode(true)}
 function start(id){active=true;$('menu').hidden=true;$('hud').hidden=false;show(id)}
 function openMenu(){active=false;$('menu').hidden=false;$('hud').hidden=true;setMode(true);try{$('resume').hidden=!story[localStorage.getItem('jeanne-charley-3d-scene')]}catch{}}
-$('back').onclick=openMenu;$('mode').onclick=()=>setMode(!dialog);$('interact').onclick=()=>{if(player.position.distanceTo(target)<2.4)setMode(true);else $('hint').textContent='Подойди к золотому маркеру'};
+$('portrait').onclick=()=>{portrait=!portrait};$('back').onclick=openMenu;$('mode').onclick=()=>setMode(!dialog);$('interact').onclick=()=>{if(player.position.distanceTo(target)<2.4)setMode(true);else $('hint').textContent='Подойди к золотому маркеру'};
 const joy=new T.Vector2(),keys=new Set();let jp=null,look=null;
 function resetStick(){$('stick').style.transform='translate(0px,0px)'}
 function joystick(e){const r=$('joystick').getBoundingClientRect();const v=new T.Vector2(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(v.length()>38)v.setLength(38);joy.copy(v).divideScalar(38);$('stick').style.transform='translate('+v.x+'px,'+v.y+'px)'}
@@ -90,7 +194,7 @@ function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.
 if(moving){let v=new T.Vector3(x,0,z).normalize().applyAxisAngle(new T.Vector3(0,1,0),yaw);let nx=player.position.x+v.x*dt*3,nz=player.position.z+v.z*dt*3;if(allowed(nx,player.position.z))player.position.x=nx;if(allowed(player.position.x,nz))player.position.z=nz;player.rotation.y=Math.atan2(v.x,v.z)}else if(dialog&&active){player.rotation.y=Math.atan2(-player.position.x,-1.7-player.position.z)}
 player.userData.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*11+i*Math.PI)*.52:0);player.userData.arms.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*11+i*Math.PI+Math.PI)*.36:0);for(const a of cast.children)a.position.y=Math.sin(t*2+a.position.x)*.012;
 if(active&&!dialog){let near=player.position.distanceTo(target)<2.4;$('hint').textContent=near?'Нажми «Диалог», чтобы продолжить':'Подойди к золотому маркеру · '+player.position.distanceTo(target).toFixed(1)+' м';$('interact').style.opacity=near?'1':'.55'}
-let distance=dialog?5.8:4.7;lookAt.copy(player.position).add(new T.Vector3(0,1.18,dialog?-1.35:0));desired.copy(player.position).add(new T.Vector3(Math.sin(yaw)*distance*Math.cos(pitch),1.25+distance*Math.sin(pitch),Math.cos(yaw)*distance*Math.cos(pitch)));if(location!=='yard'&&location!=='roof'){desired.x=T.MathUtils.clamp(desired.x,-5.15,5.15);desired.z=Math.max(desired.z,-5.15)}camera.position.lerp(desired,1-Math.exp(-dt*9));camera.lookAt(lookAt);renderer.render(scene,camera)}
+let distance=dialog?5.8:4.7;lookAt.copy(player.position).add(new T.Vector3(0,1.18,dialog?-1.35:0));desired.copy(player.position).add(new T.Vector3(Math.sin(yaw)*distance*Math.cos(pitch),1.25+distance*Math.sin(pitch),Math.cos(yaw)*distance*Math.cos(pitch)));if(portrait){const focus=cast.children.find(a=>a.userData.character===({'Шарлей':'charley','Аня':'anya','Рома':'roma','Двойник':'double'}[story[current]?.speaker]))||player;lookAt.copy(focus.position).add(new T.Vector3(0,1.02,0));const front=new T.Vector3(0,0,1).applyAxisAngle(new T.Vector3(0,1,0),focus.rotation.y);desired.copy(focus.position).addScaledVector(front,2.8).add(new T.Vector3(.30,1.46,0))}if(location!=='yard'&&location!=='roof'){desired.x=T.MathUtils.clamp(desired.x,-5.15,5.15);desired.z=Math.max(desired.z,-5.15)}camera.position.lerp(desired,1-Math.exp(-dt*9));camera.lookAt(lookAt);renderer.render(scene,camera)}
 for(const [i,id] of ['start','c2_start','c3_start'].entries()){if(!story[id])continue;let b=document.createElement('button');b.textContent='Глава '+(i+1);b.onclick=()=>start(id);$('chapters').append(b)}
-$('resume').onclick=()=>{let id='start';try{id=localStorage.getItem('jeanne-charley-3d-scene')||id}catch{}start(story[id]?id:'start')};$('status').textContent='3 главы · 231 сюжетный блок · 3 финала. Черновые 3D-модели и локации.';makeLocation('dorm');openMenu();frame();
+$('resume').onclick=()=>{let id='start';try{id=localStorage.getItem('jeanne-charley-3d-scene')||id}catch{}start(story[id]?id:'start')};$('status').textContent='3 главы · 231 сюжетный блок · 3 финала. Новые объёмные облики · оригинальные текстуры лиц.';makeLocation('dorm');openMenu();frame();
 </script></body></html>
