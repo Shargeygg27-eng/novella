@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Жанна и Шарлей — 3D v0.2.1</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Жанна и Шарлей — 3D v0.3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101726;color:#fff;font:15px system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}button{font:inherit;color:white;border:1px solid #ffffff44;background:#202d42d9;border-radius:12px;padding:10px 15px;cursor:pointer;touch-action:manipulation}button:active{background:#6688a0}#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#hud>*{pointer-events:auto}.tag{background:#172337ba;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px)}.small{font-size:11px;color:#c1d9e8;letter-spacing:1.5px}#place{font-size:17px;font-weight:700}#dialog{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,700px);background:#101b2cdd;border:1px solid #8eafd25c;border-radius:16px;padding:14px 18px;box-shadow:0 12px 50px #0006;backdrop-filter:blur(12px);max-height:56%;overflow:auto;touch-action:pan-y}#speaker{color:#f5ce90;font-weight:800;margin-bottom:5px}#line{line-height:1.45;white-space:pre-wrap}#choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#choices button{text-align:left;flex:1 1 200px}#joystick{position:absolute;left:calc(25px + env(safe-area-inset-left));bottom:calc(25px + env(safe-area-inset-bottom));width:104px;height:104px;background:#17233765;border:1px solid #ffffff66;border-radius:50%;touch-action:none}#stick{position:absolute;width:43px;height:43px;background:#ffffff88;border:1px solid white;border-radius:50%;left:30px;top:30px;pointer-events:none}#interact{position:absolute;right:calc(25px + env(safe-area-inset-right));bottom:calc(35px + env(safe-area-inset-bottom));border-radius:50%;width:83px;height:83px;font-size:12px;font-weight:700}#hint{position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center;max-width:85%;color:#fff;text-shadow:0 2px 6px black;pointer-events:none}#menu{position:absolute;inset:0;background:#0b1528b8;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;backdrop-filter:blur(8px)}#menu>div{max-width:520px}h1{font:700 clamp(29px,6vw,56px) Georgia,serif;margin:10px 0;color:#ffe5b1}#chapters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:15px 0}#status{color:#dbe8f6;line-height:1.5} [hidden]{display:none!important}@media(max-height:500px){#dialog{padding:10px 15px;font-size:13px}#choices{margin-top:7px}#choices button{padding:7px 10px}#hud .tag{padding:6px 9px}}
 </style></head>
 <body><div id="hud" hidden><div class="tag"><div class="small">ЖАННА И ШАРЛЕЙ · 3D</div><div id="place"></div></div><div><button id="portrait">Лицо</button> <button id="faceStyle" hidden>Арт</button> <button id="mode">Исследовать</button> <button id="back">Меню</button></div></div>
 <div id="hint" hidden></div><div id="dialog" hidden><div id="speaker"></div><div id="line"></div><div id="choices"></div></div><div id="joystick" hidden><div id="stick"></div></div><button id="interact" hidden>Диалог</button>
-<div id="menu"><div><div class="small">ИГРОВОЙ ПРОТОТИП · V0.2.1</div><h1>Жанна и Шарлей</h1><p id="status">Загрузка 3D-движка…</p><div id="chapters"></div><button id="resume" hidden>Продолжить</button><p class="small">WASD / стрелки или джойстик · поворот камеры свайпом</p><a href="../ios/JeanneCharley/demo.html" style="color:#c1d9e8">Оригинальная новелла</a></div></div>
+<div id="menu"><div><div class="small">ИГРОВОЙ ПРОТОТИП · V0.3</div><h1>Жанна и Шарлей</h1><p id="status">Загрузка 3D-движка…</p><div id="chapters"></div><button id="resume" hidden>Продолжить</button><p class="small">WASD / стрелки или джойстик · поворот камеры свайпом</p><a href="../ios/JeanneCharley/demo.html" style="color:#c1d9e8">Оригинальная новелла</a></div></div>
 
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -30,7 +30,7 @@ const ball=(p,c,x,y,z,sx,sy,sz)=>part(p,sphereGeo,c,x,y,z,sx,sy,sz);
 const cyl=(p,c,x,y,z,sx,sy,sz)=>part(p,cylGeo,c,x,y,z,sx,sy,sz);
 // Character reference art from the original iOS game. Face crops use original image pixels.
 const referenceSpecs={
- zhanna:{art:'room',crop:[786,100,150,207],size:[1672,585]},
+ zhanna:{art:'room',crop:[777,94,153,214],size:[1672,585]},
  charley:{art:'festive_hall_group',crop:[815,103,127,158],size:[1672,941]},
  anya:{art:'meeting_three',crop:[161,204,107,117],size:[1672,941]},
  roma:{art:'group_run',crop:[961,201,125,144],size:[1672,941]}
@@ -82,6 +82,66 @@ function facePatch(parent,id,p){
  const material=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,alphaTest:.025,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
  const mesh=new T.Mesh(geo,material);mesh.renderOrder=2;mesh.userData.faceTexture=true;parent.add(mesh);return true
 }
+// v0.3: continuous artist-style head mesh, with a UV-painted face and tapered hair ribbons.
+function jeanneHead(g){
+ const head=new T.Group();head.name='Jeanne_continuous_head';g.add(head);
+ const center=1.77, rings=48, slices=64, pos=[],uv=[],indices=[];
+ // Cross sections follow chin, jaw, cheekbones, temples, forehead and crown.
+ const rows=[[-.232,.008,.025,-.014],[-.215,.063,.071,.016],[-.18,.104,.104,.013],[-.135,.133,.127,.002],[-.085,.151,.148,-.004],[-.025,.166,.154,-.009],[.04,.166,.151,-.016],[.105,.157,.148,-.020],[.168,.136,.128,-.025],[.216,.087,.088,-.03],[.238,.002,.003,-.03]];
+ function cross(y){let i=0;while(i<rows.length-2&&rows[i+1][0]<y)i++;let a=rows[i],b=rows[i+1],t=(y-a[0])/(b[0]-a[0]);return a.slice(1).map((v,j)=>T.MathUtils.lerp(v,b[j+1],t))}
+ for(let j=0;j<=rings;j++){const v=j/rings,y=T.MathUtils.lerp(-.232,.238,v),[w,d,o]=cross(y);
+ for(let i=0;i<=slices;i++){const u=i/slices,theta=(u-.5)*Math.PI*2,x=w*Math.sin(theta);let z=o+d*Math.cos(theta);
+ if(Math.cos(theta)>0){const f=Math.max(0,Math.cos(theta));const bump=(cx,cy,sx,sy)=>Math.exp(-1*((x-cx)/sx)**2-((y-cy)/sy)**2);z+=f*(.020*bump(0,-.045,.027,.063)+.021*bump(0,-.072,.026,.027)+.007*bump(0,-.132,.047,.021)-.014*(bump(.072,.025,.048,.035)+bump(-.072,.025,.048,.035)))}
+ pos.push(x,center+y,z);uv.push(u,v)}}
+ for(let j=0;j<rings;j++)for(let i=0;i<slices;i++){let p=j*(slices+1)+i,q=p+1,r=p+slices+1,s=r+1;indices.push(p,q,s,p,s,r)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+ // The face is painted on the same surface as the head; no floating eyeballs or mouth geometry.
+ const c=document.createElement('canvas');c.width=1024;c.height=512;const ctx=c.getContext('2d');
+ const grad=ctx.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#c89a82');grad.addColorStop(.42,'#e1ac90');grad.addColorStop(.72,'#d7987e');grad.addColorStop(1,'#b97966');ctx.fillStyle=grad;ctx.fillRect(0,0,1024,512);
+ function path(draw,fill,stroke,width=1){ctx.beginPath();draw(ctx);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}}
+ function blush(x,y,rx,ry,col){ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,'rgba(161,61,61,0)');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()}
+ for(const s of [-1,1]){
+ const X=512+s*78;blush(X+s*12,295,54,30,'rgba(177,79,67,.28)');
+ ctx.save();ctx.translate(X,235);ctx.scale(s,1);
+ // almond-shaped eye with layered iris and an understated upper lash
+ const eye=q=>{q.moveTo(-47,7);q.quadraticCurveTo(-15,-29,22,-18);q.quadraticCurveTo(39,-14,49,-7);q.quadraticCurveTo(25,19,-9,16);q.quadraticCurveTo(-34,13,-47,7);q.closePath()};
+ blush(2,-11,53,32,'rgba(113,54,55,.30)');path(eye,'#f1dfd4','#6b3f3d',1.8);
+ ctx.save();ctx.beginPath();eye(ctx);ctx.clip();const iris=ctx.createRadialGradient(1,0,2,1,0,23);iris.addColorStop(0,'#171318');iris.addColorStop(.43,'#382227');iris.addColorStop(.75,'#724639');iris.addColorStop(1,'#2b1d22');ctx.fillStyle=iris;ctx.beginPath();ctx.ellipse(1,1,22,25,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1b151b';ctx.beginPath();ctx.ellipse(1,-1,11,15,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff3e9';ctx.beginPath();ctx.ellipse(-6,-9,5,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ path(q=>{q.moveTo(-47,7);q.quadraticCurveTo(-16,-28,22,-18);q.quadraticCurveTo(40,-13,55,-16)},null,'#261c22',5);
+ path(q=>{q.moveTo(40,-13);q.lineTo(59,-22);q.lineTo(49,-8);q.closePath()},'#261c22');
+ path(q=>{q.moveTo(-46,-38);q.quadraticCurveTo(-14,-58,17,-53);q.quadraticCurveTo(40,-48,47,-39);q.quadraticCurveTo(17,-45,-6,-43);q.lineTo(-42,-33);q.closePath()},'#33252a');
+ ctx.restore()
+ }
+ blush(512,289,17,46,'rgba(134,74,60,.19)');path(q=>{q.moveTo(498,307);q.quadraticCurveTo(505,302,509,307);q.moveTo(515,307);q.quadraticCurveTo(522,302,527,307)},null,'#97594d',2.2);
+ path(q=>{q.moveTo(477,351);q.quadraticCurveTo(494,342,503,341);q.quadraticCurveTo(512,346,521,341);q.quadraticCurveTo(532,343,547,351);q.quadraticCurveTo(512,359,477,351);q.closePath()},'#a45854');
+ path(q=>{q.moveTo(477,351);q.quadraticCurveTo(512,355,547,351);q.quadraticCurveTo(516,372,496,362);q.closePath()},'#bb7470');
+ path(q=>{q.moveTo(479,351);q.quadraticCurveTo(511,355,545,351)},null,'#6b3b40',1.6);
+ // Use a genuine art face as an alternative atlas layer, aligned to UV space.
+ const painted=new T.CanvasTexture(c);painted.colorSpace=T.SRGBColorSpace;
+ const matFace=new T.MeshStandardMaterial({map:painted,roughness:.92,metalness:0,side:T.DoubleSide});
+ const mesh=new T.Mesh(geo,matFace);head.add(mesh);
+ const art=faceMaps.zhanna;
+ if(art){const base=document.createElement('canvas');base.width=1024;base.height=512;const bc=base.getContext('2d');bc.drawImage(c,0,0);bc.drawImage(art.image,370,78,284,365);const at=new T.CanvasTexture(base);at.colorSpace=T.SRGBColorSpace;
+ const alt=new T.Mesh(geo,new T.MeshStandardMaterial({map:at,roughness:.92,side:T.DoubleSide}));alt.visible=false;head.add(alt);g.userData.faceArt=alt}
+ g.userData.faceFeatures=mesh;
+ // Tapered, smooth hair sheets with an oval section and strand highlights.
+ const hairMat=new T.MeshStandardMaterial({color:0x211920,roughness:.62});
+ const highlightMat=new T.MeshStandardMaterial({color:0x3c2931,roughness:.72});
+ function ribbon(points,width,depth,highlight=false){
+ const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),p=[],idx=[],N=28,M=10;
+ for(let j=0;j<=N;j++){let t=j/N,v=curve.getPoint(t),taper=Math.max(.035,Math.sin(Math.PI*(.09+.91*t))**.63);for(let i=0;i<=M;i++){let a=i/M*Math.PI*2;p.push(v.x+Math.cos(a)*width*taper,v.y,v.z+Math.sin(a)*depth*taper)}}
+ for(let j=0;j<N;j++)for(let i=0;i<M;i++){let a=j*(M+1)+i,b=a+1,d=a+M+1,e=d+1;idx.push(a,d,e,a,e,b)}
+ const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(p,3));ge.setIndex(idx);ge.computeVertexNormals();const obj=new T.Mesh(ge,highlight?highlightMat:hairMat);obj.material.side=T.DoubleSide;head.add(obj)}
+ // Skull cap open at the forehead and a continuous curtain to the lower back.
+ const hp=[],hi=[],nr=28,ns=48;
+ for(let j=0;j<=nr;j++)for(let i=0;i<=ns;i++){let theta=(i/ns-.5)*Math.PI*2;let front=Math.max(0,Math.cos(theta));let end=1.52-front*.89;let phi=.015+j/nr*end;hp.push(.194*Math.sin(phi)*Math.sin(theta),center+.254*Math.cos(phi),-.027+.177*Math.sin(phi)*Math.cos(theta))}
+ for(let j=0;j<nr;j++)for(let i=0;i<ns;i++){let a=j*(ns+1)+i,b=a+1,d=a+ns+1,e=d+1;hi.push(a,d,e,a,e,b)}
+ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(hp,3));hg.setIndex(hi);hg.computeVertexNormals();head.add(new T.Mesh(hg,hairMat));
+ for(let k=0;k<11;k++){let a=(k/10-.5)*Math.PI;let x=.17*Math.sin(a),z=-.09-.13*Math.cos(a);
+ ribbon([[x*.52,2.01,-.05],[x,1.88,z],[x*1.16,1.62,z-.055],[x*1.27,1.27,z-.04],[x*1.20,.85,z+.035]],.065,.047,k%4===0)}
+ for(const s of [-1,1])for(let k=0;k<4;k++){let d=k*.024;ribbon([[s*(.009+d*.40),2.021,.028-d],[s*(.11+d*.4),1.98,.094-d],[s*(.173+d*.4),1.85,.075-d],[s*(.186+d*.52),1.54,.050-d],[s*(.22+d*.45),1.16,.025-d],[s*(.24+d*.3),.91+d,.015-d]],.037,.031,k===1)}
+ return head
+}
 function avatar(id){
  const p=palette[id],g=new T.Group(),wide=p.wide;g.userData.character=id;g.scale.setScalar(p.height/1.98);
  const santa=id==='charley'||id==='double',female=id==='zhanna'||id==='anya',fur=id==='double'?0x777080:0xe0d4c7;
@@ -102,6 +162,7 @@ function avatar(id){
  line3(body,0x928074,[[-.12,1.35,.13],[0,1.29,.16],[.12,1.35,.13]],.018);
  }
  cyl(g,p.skin,0,1.465,0,.080,.15,.077);
+ if(id==='zhanna'){jeanneHead(g)}else{
  ball(g,p.skin,0,1.77,0,.19,.247,.162);
  for(const side of [-1,1])ball(g,p.skin,side*.183,1.76,-.003,.036,.063,.029);
  const features=new T.Group();features.name='SculptedFace';g.add(features);
@@ -149,6 +210,7 @@ function avatar(id){
  }else{
   for(let i=0;i<7;i++)lock(g,i%2?0x896348:p.hair,[[ -.145+i*.035,1.94,.035],[-.16+i*.032,2.01,-.015],[-.095+i*.035,2.07,-.035],[.015+i*.025,2.015,-.09]],.044);
   
+ }
  }
  g.userData.legs=[];g.userData.arms=[];
  for(const side of [-1,1]){
@@ -220,5 +282,5 @@ player.userData.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*11+i*Math.PI)
 if(active&&!dialog){let near=player.position.distanceTo(target)<2.4;$('hint').textContent=near?'Нажми «Диалог», чтобы продолжить':'Подойди к золотому маркеру · '+player.position.distanceTo(target).toFixed(1)+' м';$('interact').style.opacity=near?'1':'.55'}
 let distance=dialog?5.8:4.7;lookAt.copy(player.position).add(new T.Vector3(0,1.18,dialog?-1.35:0));desired.copy(player.position).add(new T.Vector3(Math.sin(yaw)*distance*Math.cos(pitch),1.25+distance*Math.sin(pitch),Math.cos(yaw)*distance*Math.cos(pitch)));if(portrait){const focus=cast.children.find(a=>a.userData.character===({'Шарлей':'charley','Аня':'anya','Рома':'roma','Двойник':'double'}[story[current]?.speaker]))||player;const height=focus.scale.y*1.77;lookAt.copy(focus.position).add(new T.Vector3(0,height-.15,0));const front=new T.Vector3(0,0,1).applyAxisAngle(new T.Vector3(0,1,0),focus.rotation.y);desired.copy(focus.position).addScaledVector(front,1.10).add(new T.Vector3(.035,height+.025,0))}if(!portrait&&location!=='yard'&&location!=='roof'){desired.x=T.MathUtils.clamp(desired.x,-5.15,5.15);desired.z=Math.max(desired.z,-5.15)}camera.position.lerp(desired,1-Math.exp(-dt*9));camera.lookAt(lookAt);renderer.render(scene,camera)}
 for(const [i,id] of ['start','c2_start','c3_start'].entries()){if(!story[id])continue;let b=document.createElement('button');b.textContent='Глава '+(i+1);b.onclick=()=>start(id);$('chapters').append(b)}
-$('resume').onclick=()=>{let id='start';try{id=localStorage.getItem('jeanne-charley-3d-scene')||id}catch{}start(story[id]?id:'start')};$('status').textContent='3 главы · 231 сюжетный блок · 3 финала. Объёмные лица · портретная камера · режим оригинального арта.';makeLocation('dorm');openMenu();frame();
+$('resume').onclick=()=>{let id='start';try{id=localStorage.getItem('jeanne-charley-3d-scene')||id}catch{}start(story[id]?id:'start')};$('status').textContent='3 главы · 231 сюжетный блок · 3 финала. Жанна: новая цельная 3D-голова и UV-текстура. Остальные герои — предыдущие модели.';makeLocation('dorm');openMenu();frame();
 </script></body></html>
