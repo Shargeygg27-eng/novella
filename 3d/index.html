@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Иллюзия Верности — 3D v0.1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101726;color:#fff;font:15px system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}button{font:inherit;color:white;border:1px solid #ffffff44;background:#202d42d9;border-radius:12px;padding:10px 15px;cursor:pointer;touch-action:manipulation}button:active{background:#6688a0}#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#hud>*{pointer-events:auto}.tag{background:#172337ba;border:1px solid #ffffff30;border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px)}.small{font-size:11px;color:#c1d9e8;letter-spacing:1.5px}#place{font-size:17px;font-weight:700}#dialog{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,700px);background:#101b2cdd;border:1px solid #8eafd25c;border-radius:16px;padding:14px 18px;box-shadow:0 12px 50px #0006;backdrop-filter:blur(12px);max-height:56%;overflow:auto;touch-action:pan-y}#speaker{color:#f5ce90;font-weight:800;margin-bottom:5px}#line{line-height:1.45;white-space:pre-wrap}#choices{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#choices button{text-align:left;flex:1 1 200px}#joystick{position:absolute;left:calc(25px + env(safe-area-inset-left));bottom:calc(25px + env(safe-area-inset-bottom));width:104px;height:104px;background:#17233765;border:1px solid #ffffff66;border-radius:50%;touch-action:none}#stick{position:absolute;width:43px;height:43px;background:#ffffff88;border:1px solid white;border-radius:50%;left:30px;top:30px;pointer-events:none}#interact{position:absolute;right:calc(25px + env(safe-area-inset-right));bottom:calc(35px + env(safe-area-inset-bottom));border-radius:50%;width:83px;height:83px;font-size:12px;font-weight:700}#hint{position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center;max-width:85%;color:#fff;text-shadow:0 2px 6px black;pointer-events:none}#menu{position:absolute;inset:0;background:#0b1528b8;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;backdrop-filter:blur(8px)}#menu>div{max-width:520px}h1{font:700 clamp(29px,6vw,56px) Georgia,serif;margin:10px 0;color:#ffe5b1}#chapters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:15px 0}#status{color:#dbe8f6;line-height:1.5} [hidden]{display:none!important}@media(max-height:500px){#dialog{padding:10px 15px;font-size:13px}#choices{margin-top:7px}#choices button{padding:7px 10px}#hud .tag{padding:6px 9px}}
+</style></head>
+<body><div id="hud" hidden><div class="tag"><div class="small">ИЛЛЮЗИЯ ВЕРНОСТИ · 3D</div><div id="place"></div></div><div><button id="mode">Исследовать</button> <button id="back">Меню</button></div></div>
+<div id="hint" hidden></div><div id="dialog" hidden><div id="speaker"></div><div id="line"></div><div id="choices"></div></div><div id="joystick" hidden><div id="stick"></div></div><button id="interact" hidden>Диалог</button>
+<div id="menu"><div><div class="small">ИГРОВОЙ ПРОТОТИП · V0.1</div><h1>Иллюзия Верности</h1><p id="status">Загрузка 3D-движка…</p><div id="chapters"></div><button id="resume" hidden>Продолжить</button><p class="small">WASD / стрелки или джойстик · поворот камеры свайпом</p><a href="../index.html" style="color:#c1d9e8">Оригинальная новелла</a></div></div>
+<script src="../chapter_1.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+let T;
+try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){$('status').textContent='Не удалось загрузить 3D-движок. Проверь интернет и перезагрузи страницу.';throw e}
+const story=window.CHAPTER_1;
+if(!story?.start){$('status').textContent='Файл оригинального сюжета не загрузился.';throw Error('Missing story')}
+let renderer;
+try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('status').textContent='WebGL недоступен на этом устройстве.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,innerWidth/innerHeight,.1,80);
+const world=new T.Group(),cast=new T.Group();scene.add(world,cast);const hemi=new T.HemisphereLight(0xfff1de,0x697b9d,2.1),sun=new T.DirectionalLight(0xffdfb8,2.2);sun.position.set(-5,9,5);scene.add(hemi,sun);
+const gradient=new T.DataTexture(new Uint8Array([75,160,235,255]),4,1,T.RedFormat);gradient.minFilter=gradient.magFilter=T.NearestFilter;gradient.needsUpdate=true;
+const materials=new Map();
+function mat(c){if(!materials.has(c))materials.set(c,new T.MeshToonMaterial({color:c,gradientMap:gradient}));return materials.get(c)}
+const boxGeo=new T.BoxGeometry(1,1,1),sphereGeo=new T.SphereGeometry(1,14,10),cylGeo=new T.CylinderGeometry(1,1,1,12);
+function part(parent,g,c,x,y,z,sx,sy,sz){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
+const box=(p,c,x,y,z,sx,sy,sz)=>part(p,boxGeo,c,x,y,z,sx,sy,sz);
+const ball=(p,c,x,y,z,sx,sy,sz)=>part(p,sphereGeo,c,x,y,z,sx,sy,sz);
+const cyl=(p,c,x,y,z,sx,sy,sz)=>part(p,cylGeo,c,x,y,z,sx,sy,sz);
+const palette={
+zhanna:{skin:0xf5cbb0,hair:0xa66b38,shirt:0xeee4d7,pants:0x354968,eyes:0x527f98,body:1},
+serezha:{skin:0xe9bc9d,hair:0x352a2b,shirt:0x263953,pants:0x222c3b,eyes:0x64768b,body:1.09},
+anya:{skin:0xf3d1ba,hair:0xf1ce77,shirt:0x8c777e,pants:0x494553,eyes:0x729995,body:.96},
+roma:{skin:0xeac5a5,hair:0x76513a,shirt:0x3e454f,pants:0x2d3440,eyes:0x807654,body:1.13}
+};
+function avatar(id){const p=palette[id],g=new T.Group();g.scale.setScalar(p.body);
+box(g,p.shirt,0,1.11,0,.49,.66,.30);box(g,p.pants,0,.73,0,.42,.20,.29);
+cyl(g,p.skin,0,1.49,0,.105,.17,.105);ball(g,p.skin,0,1.77,0,.235,.29,.21);
+ball(g,p.hair,0,1.92,-.035,.25,.19,.235);ball(g,p.hair,-.205,1.78,-.04,.075,.22,.17);ball(g,p.hair,.205,1.78,-.04,.075,.22,.17);
+if(id==='zhanna'||id==='anya'){ball(g,p.hair,0,1.60,-.15,.245,.35,.115);ball(g,p.hair,-.20,1.58,-.06,.07,.29,.11);ball(g,p.hair,.20,1.58,-.06,.07,.29,.11)}
+for(const side of [-1,1]){ball(g,0xfff8ef,side*.091,1.80,.184,.073,.043,.031);ball(g,p.eyes,side*.091,1.80,.209,.029,.035,.012);ball(g,0x18202d,side*.091,1.80,.217,.015,.022,.006);box(g,p.hair,side*.09,1.87,.189,.11,.015,.018)}
+ball(g,p.skin,0,1.75,.204,.027,.037,.031);box(g,0xb27672,0,1.665,.185,.07,.014,.017);
+if(id==='roma'){for(const side of [-1,1]){const ring=new T.Mesh(new T.TorusGeometry(.082,.009,5,14),mat(0x28272a));ring.position.set(side*.09,1.80,.225);g.add(ring)}box(g,0x28272a,0,1.80,.225,.04,.015,.01)}
+g.userData.legs=[];g.userData.arms=[];
+for(const side of [-1,1]){const leg=new T.Group();leg.position.set(side*.12,.72,0);g.add(leg);box(leg,p.pants,0,-.32,0,.18,.61,.20);box(leg,0x28313a,0,-.66,.04,.21,.13,.31);g.userData.legs.push(leg);
+const arm=new T.Group();arm.position.set(side*.30,1.39,0);g.add(arm);arm.rotation.z=side*.09;box(arm,p.shirt,0,-.21,0,.17,.43,.20);ball(arm,p.skin,0,-.49,0,.083,.11,.083);g.userData.arms.push(arm)}
+return g}
+const player=avatar('zhanna');scene.add(player);
+const locations={bg_room:'Квартира',bg_room_night:'Квартира · ночь',bg_street:'Городская улица',bg_ruin:'Заброшенный склад'};
+let location='',current='start',active=false,dialog=true,yaw=0,pitch=.50,bounds=5,obstacles=[],target=new T.Vector3(0,0,-2.5);
+const marker=new T.Mesh(new T.TorusGeometry(.37,.04,8,32),mat(0xf6d393));marker.rotation.x=-Math.PI/2;marker.position.y=.045;scene.add(marker);marker.visible=false;
+function obstacle(x,z,sx,sz){obstacles.push({x,z,sx,sz})}
+function furniture(c,x,y,z,sx,sy,sz){box(world,c,x,y,z,sx,sy,sz);obstacle(x,z,sx,sz)}
+function clearGroup(g){for(const c of [...g.children])g.remove(c)}
+function makeLocation(key){clearGroup(world);obstacles=[];location=key;const night=key==='bg_room_night',street=key==='bg_street',ruin=key==='bg_ruin';
+scene.background=new T.Color(street?0xb7d2e7:night?0x202c48:ruin?0x536375:0xd9c7af);scene.fog=new T.Fog(scene.background,street?18:12,street?45:30);hemi.intensity=night?1.15:1.9;sun.intensity=night?.6:1.9;sun.color.set(night?0x9bbdff:0xffe6c6);bounds=street?9:5.5;
+box(world,street?0xcad9df:ruin?0x777a7b:0xaf8b6c,0,-.1,0,bounds*2+1,.2,bounds*2+1);
+if(street){box(world,0x566575,0,.012,0,5.4,.03,19);for(let z=-8;z<9;z+=2)box(world,0xdbe2e4,0,.04,z,.12,.02,1);for(let side of [-1,1]){box(world,0xb9c7cc,side*3.5,.03,0,1.7,.08,19);for(let i=0;i<4;i++){let z=-7+i*4.5,x=side*6.8;furniture([0xa3a9b5,0xb3a99b,0x8996a9][i%3],x,2.3,z,3.8,4.6,3.7);for(let level=0;level<2;level++)for(let w=0;w<2;w++)box(world,0x405e78,side*4.87,1.4+level*1.7,z-.85+w*1.7,.035,.8,.95);cyl(world,0x4e5e70,side*3.9,1.5,z+1.6,.055,3,.055);box(world,0xffe8b3,side*3.9,3.04,z+1.6,.28,.14,.28)}}}
+else {let wall=ruin?0x858d8e:night?0x7e889f:0xe0d5c6;box(world,wall,0,1.8,-5.5,11,3.6,.22);box(world,wall,-5.5,1.8,0,.22,3.6,11);box(world,wall,5.5,1.8,0,.22,3.6,11);box(world,ruin?0x524c48:0x705349,0,1.1,-5.34,1.1,2.2,.12);
+if(ruin){for(let i=0;i<5;i++){let x=i%2?4:-4,z=-4+i*1.75;furniture(0x83684f,x,.45,z,.9,.9,.9);box(world,0x5a4d3e,x,.45,z,.94,.13,.94)}for(let x of [-4,4])box(world,0x444b54,x,2.8,-5.32,1.5,.8,.08)}
+else {furniture(0x504f65,-3.6,.4,-2.7,2.65,.8,1.0);box(world,0x777b91,-3.6,.94,-3.08,2.65,.75,.22);box(world,0xd5b18a,-4.24,.88,-2.62,.65,.16,.60);furniture(0xb18a61,3.6,.42,-3.3,1.7,.84,1.1);box(world,0x202638,3.6,.94,-3.3,.28,.045,.49);box(world,night?0x304c77:0x9ccde2,2.7,2,-5.34,2.35,1.55,.08);box(world,0xf2eee6,2.7,2,-5.26,.065,1.55,.08);box(world,0xf2eee6,2.7,2,-5.26,2.35,.065,.08);box(world,0x8a6c68,0,.025,1.4,3.3,.04,2.4);furniture(0x8b6d59,-3.8,.72,3.2,1.4,1.44,.65);cyl(world,0x544e53,4.3,.73,2.8,.035,1.46,.035);cyl(world,0xffdca2,4.3,1.55,2.8,.27,.25,.27);if(night){const lamp=new T.PointLight(0xffc18c,5,7);lamp.position.set(4.3,1.5,2.8);world.add(lamp)}}}
+player.position.set(0,0,3.4);yaw=0;
+}
+function setMode(isDialog){dialog=isDialog;$('dialog').hidden=!isDialog||!active;$('joystick').hidden=isDialog||!active;$('interact').hidden=isDialog||!active;$('hint').hidden=isDialog||!active;$('mode').textContent=isDialog?'Исследовать':'К диалогу';marker.visible=!isDialog&&active;joy.set(0,0);resetStick()}
+function populateCast(s){clearGroup(cast);const files=[s.spriteLeft,s.spriteCenter,s.spriteRight].filter(Boolean);let ids=[...new Set(files.map(x=>x.split('_')[0]).filter(x=>palette[x]))];if(files.some(x=>x.startsWith('cg_')))ids=['zhanna','anya','roma','serezha'];if(!ids.includes('zhanna')&&s.speaker==='Жанна')ids.push('zhanna');ids=ids.filter(x=>x!=='zhanna');if(!ids.length)ids=[];ids.forEach((id,i)=>{const a=avatar(id);a.position.set((i-(ids.length-1)/2)*1.25,0,-1.7);a.rotation.y=0;cast.add(a)});target.set(0,0,-.6);marker.position.set(target.x,.05,target.z)}
+function show(id){if(id==='start_menu'){openMenu();return}const s=story[id];if(!s){$('line').textContent='Сюжетный блок отсутствует: '+id;return}current=id;const key=(s.bg||'bg_room.webp').replace('.webp','');if(location!==key)makeLocation(key);populateCast(s);$('place').textContent=locations[key]||key;$('speaker').textContent=s.speaker||'';$('line').textContent=s.text||'';$('choices').replaceChildren();for(const c of s.choices||[]){const b=document.createElement('button');b.textContent=c.text;b.onclick=()=>show(c.next);$('choices').append(b)}try{localStorage.setItem('novella3d-scene',id)}catch{}setMode(true)}
+function start(id){active=true;$('menu').hidden=true;$('hud').hidden=false;show(id)}
+function openMenu(){active=false;$('menu').hidden=false;$('hud').hidden=true;setMode(true);try{$('resume').hidden=!story[localStorage.getItem('novella3d-scene')]}catch{}}
+$('back').onclick=openMenu;$('mode').onclick=()=>setMode(!dialog);$('interact').onclick=()=>{if(player.position.distanceTo(target)<2.4)setMode(true);else $('hint').textContent='Подойди к золотому маркеру'};
+const joy=new T.Vector2(),keys=new Set();let jp=null,look=null;
+function resetStick(){$('stick').style.transform='translate(0px,0px)'}
+function joystick(e){const r=$('joystick').getBoundingClientRect();const v=new T.Vector2(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(v.length()>38)v.setLength(38);joy.copy(v).divideScalar(38);$('stick').style.transform='translate('+v.x+'px,'+v.y+'px)'}
+$('joystick').onpointerdown=e=>{jp=e.pointerId;$('joystick').setPointerCapture(jp);joystick(e)};$('joystick').onpointermove=e=>{if(e.pointerId===jp)joystick(e)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('joystick').addEventListener(ev,e=>{if(e.pointerId===jp){jp=null;joy.set(0,0);resetStick()}});
+renderer.domElement.onpointerdown=e=>{if(!active)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(look?.id===e.pointerId){yaw-=(e.clientX-look.x)*.006;pitch=T.MathUtils.clamp(pitch+(e.clientY-look.y)*.003,.22,1.05);look.x=e.clientX;look.y=e.clientY}};for(const ev of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(ev,()=>look=null);
+addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='KeyE'&&active)setMode(!dialog)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();joy.set(0,0);resetStick()});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+function allowed(x,z){return Math.abs(x)<bounds-.35&&Math.abs(z)<bounds-.35&&!obstacles.some(o=>Math.abs(x-o.x)<o.sx/2+.24&&Math.abs(z-o.z)<o.sz/2+.24)}
+const clock=new T.Clock();let t=0;const lookAt=new T.Vector3(),desired=new T.Vector3();
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.05);t+=dt;let x=joy.x+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),z=joy.y+(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);let moving=active&&!dialog&&Math.hypot(x,z)>.1;
+if(moving){let v=new T.Vector3(x,0,z).normalize().applyAxisAngle(new T.Vector3(0,1,0),yaw);let nx=player.position.x+v.x*dt*3,nz=player.position.z+v.z*dt*3;if(allowed(nx,player.position.z))player.position.x=nx;if(allowed(player.position.x,nz))player.position.z=nz;player.rotation.y=Math.atan2(v.x,v.z)}else if(dialog&&active){player.rotation.y=Math.atan2(-player.position.x,-1.7-player.position.z)}
+player.userData.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*11+i*Math.PI)*.52:0);player.userData.arms.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*11+i*Math.PI+Math.PI)*.36:0);for(const a of cast.children)a.position.y=Math.sin(t*2+a.position.x)*.012;
+if(active&&!dialog){let near=player.position.distanceTo(target)<2.4;$('hint').textContent=near?'Нажми «Диалог», чтобы продолжить':'Подойди к золотому маркеру · '+player.position.distanceTo(target).toFixed(1)+' м';$('interact').style.opacity=near?'1':'.55'}
+let distance=dialog?5.8:4.7;lookAt.copy(player.position).add(new T.Vector3(0,1.18,dialog?-1.35:0));desired.copy(player.position).add(new T.Vector3(Math.sin(yaw)*distance*Math.cos(pitch),1.25+distance*Math.sin(pitch),Math.cos(yaw)*distance*Math.cos(pitch)));if(!location.includes('street')){desired.x=T.MathUtils.clamp(desired.x,-5.15,5.15);desired.z=Math.max(desired.z,-5.15)}camera.position.lerp(desired,1-Math.exp(-dt*9));camera.lookAt(lookAt);renderer.render(scene,camera)}
+for(const [i,id] of ['start','ch2_home_1','ch3_serezha_returns','ch4_start'].entries()){if(!story[id])continue;let b=document.createElement('button');b.textContent='Глава '+(i+1);b.onclick=()=>start(id);$('chapters').append(b)}
+$('resume').onclick=()=>{let id='start';try{id=localStorage.getItem('novella3d-scene')||id}catch{}start(story[id]?id:'start')};$('status').textContent='4 главы · оригинальные диалоги · 3D-локации. Черновые модели персонажей.';makeLocation('bg_room');openMenu();frame();
+</script></body></html>
