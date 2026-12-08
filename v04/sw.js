@@ -1,4 +1,4 @@
-const CACHE='jeanne-charley-v04-web-1';
+const CACHE='jeanne-charley-v04-web-2';
 const base=new URL('./',self.location.href);
 const storyURL=new URL('../ios/JeanneCharley/Game/Story.json',base).href;
 const art=name=>new URL('../ios/JeanneCharley/Game/Assets.xcassets/'+name+'.imageset/art.jpg',base).href;
@@ -20,6 +20,7 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(CACHE);
   const old=await cache.match(event.request);
   if(event.request.mode==='navigate'){try{const fresh=await fetch(event.request);if(fresh.ok){await cache.put(event.request,fresh.clone());return fresh;}}catch{}return old||await cache.match(base.href)||Response.error();}
+  if(url.pathname.includes('/v04/new/')){try{return await fetch(event.request)}catch{return old||Response.error()}}
   if(old)return old;
   const fresh=await fetch(event.request);if(fresh.ok)await cache.put(event.request,fresh.clone());return fresh;
  })());
