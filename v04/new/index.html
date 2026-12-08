@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10090d"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Жанна и Шарлей">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../ios/JeanneCharley/Game/Assets.xcassets/AppIcon.appiconset/AppIcon.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../../ios/JeanneCharley/Game/Assets.xcassets/AppIcon.appiconset/AppIcon.png">
 <title>Жанна и Шарлей · Новое Начало</title>
 <style>
 :root{color-scheme:dark;--gold:#edc8a4;--red:#a83d4b;--opacity:.56;--font:17px}
@@ -115,7 +115,7 @@ let typingTimer=null,typingActive=false,skipActive=false,skipTimer=null,endingCa
 let audioContext=null,ambience=null,ambientGain=null,lastMood='';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const tint={'Жанна':'#ffadb8','Шарлей':'#ffc78d','Аня':'#dac0f7','Рома':'#a6d9e8','Двойник':'#ff7070'};
-function moodFor(n){if(!n)return 'menu';const a=n.art.toLowerCase();if(/double|haunt|clash|shadow|fear|panic|mirror|revenge|surge|dark|blackout|ominous/.test(a))return 'tense';if(/kiss|hug|couple|cocoa|roof/.test(a))return 'warm';if(/snow|holiday|festive|winter|frozen/.test(a))return 'cold';if(/old_|memory|photo/.test(a))return 'memory';return 'calm'}
+function moodFor(n){if(!n)return 'menu';const a=(n.art+' '+n.location+' '+n.text.slice(0,90)).toLowerCase();if(/снег|мороз|вокзал|платформ|трамвай/.test(a))return 'cold';if(/двойник|темнот|призрак|погас|заперт/.test(a))return 'tense';if(/какао|свидание|цветок|поцел|обнял/.test(a))return 'warm';if(/double|haunt|clash|shadow|fear|panic|mirror|revenge|surge|dark|blackout|ominous/.test(a))return 'tense';if(/kiss|hug|couple|cocoa|roof/.test(a))return 'warm';if(/snow|holiday|festive|winter|frozen/.test(a))return 'cold';if(/old_|memory|photo/.test(a))return 'memory';return 'calm'}
 const moodColor={menu:'#c77669',calm:'#d2a46d',warm:'#e96b35',cold:'#477fce',tense:'#980d28',memory:'#c6a579'};
 const roots={menu:[55,65.5,82.5,98],calm:[55,65.5,82.5,98],warm:[65.5,82.5,98,131],cold:[55,65.5,82.5,110],tense:[55,58.25,82.5,110],memory:[49,65.5,73.5,98]};
 function unlockAudio(){try{if(!audioContext){const C=window.AudioContext||window.webkitAudioContext;if(C)audioContext=new C()}if(audioContext?.state==='suspended')audioContext.resume().catch(()=>{});syncMusic()}catch{}}
